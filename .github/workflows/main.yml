@@ -168,12 +168,15 @@ jobs:
           find "$OUT" -name "*.ko" -exec cp {} "$AK/modules/system/lib/modules/" \;
           
           cd "$AK"
-          zip -r9 "$RUNNER_TEMP/$ZIP" . -x ".git*" "README.md" "*placeholder"
+          zip -r9 "$ZIP" . -x ".git*" "README.md" "*placeholder"
+          mv "$ZIP" "$RUNNER_TEMP/"
+
 
       - name: Upload AnyKernel3 Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Endfield-AK3-${{ github.run_id }}
-          path: ${{ runner.temp }}/${{ env.ZIP }}
+          path: ${{ runner.temp }}/Endfield-*.zip
           if-no-files-found: error
+
 
