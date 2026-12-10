@@ -112,9 +112,11 @@ jobs:
           OUT="$RUNNER_TEMP/out"
           BOOT="$OUT/arch/arm64/boot"
           AK="$RUNNER_TEMP/anykernel3"
-
+          AK_HOST="https://github.com"
+          AK_REPO="osm0sis/AnyKernel3.git"
+          
           rm -rf "$AK"
-          git clone --depth=1 "${GH}/osm0sis/AnyKernel3.git" AK
+          git clone --depth=1 "${AK_HOST}/${AK_REPO}" AK
 
           cat << 'EOF' > "$AK/anykernel.sh"
           properties() { '
