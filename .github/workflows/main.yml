@@ -53,7 +53,9 @@ jobs:
           echo "DATE=$DATE" >> "$GITHUB_ENV"
           echo "ZIP=Endfield-${DATE}.zip" >> "$GITHUB_ENV"
 
-          AOSP="https://googlesource.com"
+          SUB="android"
+          DOM="googlesource.com"
+          AOSP="https://${SUB}.${DOM}"
           GCC_BASE="platform/prebuilts/gcc/linux-x86"
           CLANG_TAR="platform/prebuilts/clang/host/linux-x86/+archive/3857008389202edac32d57008bb8c99d2c957f9d/clang-r383902.tar.gz"
 
@@ -69,8 +71,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/clang"
           tar -xzf "$RUNNER_TEMP/clang-r383902.tar.gz" -C "$RUNNER_TEMP/clang"
           rm -f "$RUNNER_TEMP/clang-r383902.tar.gz"
-
-
 
           echo "$RUNNER_TEMP/clang/bin" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/aarch64-linux-android-4.9/bin" >> "$GITHUB_PATH"
