@@ -127,7 +127,7 @@ jobs:
           
           cat << 'EOF' > "$AK/anykernel.sh"
           properties() {
-          kernel.string=Endfield Kernel for realme C12 (MT6765)
+          kernel.string=Endfield Kernel by Frostleaft for realme C12
           do.devicecheck=1
           do.modules=1
           do.systemless=1
@@ -141,35 +141,43 @@ jobs:
           supported.versions=10 - 17
           supported.patchlevels=
           }
-            
+          
           block=/dev/block/by-name/boot;
           is_slot_device=0;
           ramdisk_compression=auto;
-          patch_vbmeta_flag=auto;
-            
+          patch_vbmeta_flag=1; # Menghindari proteksi verifikasi AVB Realme
+          
           . tools/ak3-core.sh;
-            
+          
           if [ ! -e "$block" ] && [ -e /dev/block/platform/bootdevice/by-name/boot ]; then
             block=/dev/block/platform/bootdevice/by-name/boot;
           fi;
-            
+          
           dump_boot;
           write_boot;
           EOF
           
-          FOUND_IMG=0
-          for f in Image.gz-dtb Image.gz Image; do
-            if [ -f "$BOOT/$f" ]; then
-              cp "$BOOT/$f" "$AK/"
-              FOUND_IMG=1
-              break
-            fi
-          done
-          [ "$FOUND_IMG" -eq 1 ] || { echo "Kernel image tidak ditemukan di $BOOT"; exit 1; }
+          # STRATEGI 1: Ambil Image.gz MURNI tanpa embel-embel DTB di ekornya
+          if [ -f "$BOOT/Image.gz" ]; then
+            cp "$BOOT/Image.gz" "$AK/Image.gz"
+          elif [ -f "$BOOT/Image" ]; then
+            gzip -n9 < "$BOOT/Image" > "$AK/Image.gz"
+          else
+            echo "Kernel Image mentah tidak ditemukan!" && exit 1
+          fi
           
-          for f in dtb dtb.img dtbo.img; do
-            [ -f "$BOOT/$f" ] && cp "$BOOT/$f" "$AK/"
-          done
+          # STRATEGI 2: Deteksi DTB spesifik mt6765 (bukan mtk.dtb gabungan)
+          # Mengambil langsung hasil kompilasi dts mediatek
+          if [ -f "$BOOT/dts/mediatek/mt6765.dtb" ]; then
+            cp "$BOOT/dts/mediatek/mt6765.dtb" "$AK/dtb"
+          elif [ -f "$BOOT/mtk.dtb" ]; then
+            cp "$BOOT/mtk.dtb" "$AK/dtb"
+          elif [ -f "$BOOT/dtb" ]; then
+            cp "$BOOT/dtb" "$AK/dtb"
+          fi
+          
+          # Ambil berkas dtbo jika ada (sangat krusial untuk kestabilan overlay Realme)
+          [ -f "$BOOT/dtbo.img" ] && cp "$BOOT/dtbo.img" "$AK/"
           
           mkdir -p "$AK/modules/system/lib/modules"
           find "$OUT" -name "*.ko" -exec cp {} "$AK/modules/system/lib/modules/" \;
@@ -177,6 +185,7 @@ jobs:
           cd "$AK"
           zip -r9 "$ZIP" . -x ".git*" "README.md" "*placeholder"
           mv "$ZIP" "$RUNNER_TEMP/"
+
 
 
       - name: Upload AnyKernel3 Artifact
