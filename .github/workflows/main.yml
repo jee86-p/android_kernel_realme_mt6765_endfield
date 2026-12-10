@@ -114,7 +114,7 @@ jobs:
           AK="$RUNNER_TEMP/anykernel3"
 
           rm -rf "$AK"
-          git clone --depth=1 https://github.com "$AK"
+          git clone --depth=1 "${GH}/osm0sis/AnyKernel3.git" AK
 
           cat << 'EOF' > "$AK/anykernel.sh"
           properties() { '
