@@ -60,12 +60,12 @@ jobs:
           CLANG_TAR="platform/prebuilts/clang/host/linux-x86/+archive/3857008389202edac32d57008bb8c99d2c957f9d/clang-r383902.tar.gz"
 
           git clone --depth=1 -b android10-release \
-          "${AOSP}/${GCC_BASE}/aarch64/aarch64-linux-android-4.9" \
-          "$RUNNER_TEMP/aarch64-linux-android-4.9"
+            "${AOSP}/${GCC_BASE}/aarch64/aarch64-linux-android-4.9" \
+            "$RUNNER_TEMP/aarch64-linux-android-4.9"
 
           git clone --depth=1 -b android10-release \
-          "${AOSP}/${GCC_BASE}/arm/arm-linux-androideabi-4.9" \
-          "$RUNNER_TEMP/arm-linux-androideabi-4.9"
+            "${AOSP}/${GCC_BASE}/arm/arm-linux-androideabi-4.9" \
+            "$RUNNER_TEMP/arm-linux-androideabi-4.9"
 
           curl -fsSL "${AOSP}/${CLANG_TAR}" -o "$RUNNER_TEMP/clang-r383902.tar.gz"
           mkdir -p "$RUNNER_TEMP/clang"
@@ -116,10 +116,10 @@ jobs:
           AK_REPO="osm0sis/AnyKernel3.git"
           
           rm -rf "$AK"
-          git clone --depth=1 "${AK_HOST}/${AK_REPO}" AK
-
+          git clone --depth=1 "${AK_HOST}/${AK_REPO}" "$AK"
+          
           cat << 'EOF' > "$AK/anykernel.sh"
-          properties() { '
+          properties() {
           kernel.string=Endfield Kernel for realme C12 (MT6765)
           do.devicecheck=1
           do.modules=1
@@ -133,23 +133,23 @@ jobs:
           device.name5=
           supported.versions=10 - 17
           supported.patchlevels=
-          '; }
-
+          }
+            
           block=/dev/block/by-name/boot;
           is_slot_device=0;
           ramdisk_compression=auto;
           patch_vbmeta_flag=auto;
-
+            
           . tools/ak3-core.sh;
-
+            
           if [ ! -e "$block" ] && [ -e /dev/block/platform/bootdevice/by-name/boot ]; then
             block=/dev/block/platform/bootdevice/by-name/boot;
           fi;
-
+            
           dump_boot;
           write_boot;
           EOF
-
+          
           FOUND_IMG=0
           for f in Image.gz-dtb Image.gz Image; do
             if [ -f "$BOOT/$f" ]; then
@@ -159,14 +159,14 @@ jobs:
             fi
           done
           [ "$FOUND_IMG" -eq 1 ] || { echo "Kernel image tidak ditemukan di $BOOT"; exit 1; }
-
+          
           for f in dtb dtb.img dtbo.img; do
             [ -f "$BOOT/$f" ] && cp "$BOOT/$f" "$AK/"
           done
-
+          
           mkdir -p "$AK/modules/system/lib/modules"
           find "$OUT" -name "*.ko" -exec cp {} "$AK/modules/system/lib/modules/" \;
-
+          
           cd "$AK"
           zip -r9 "$RUNNER_TEMP/$ZIP" . -x ".git*" "README.md" "*placeholder"
 
