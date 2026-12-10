@@ -53,17 +53,23 @@ jobs:
           echo "DATE=$DATE" >> "$GITHUB_ENV"
           echo "ZIP=Endfield-${DATE}.zip" >> "$GITHUB_ENV"
 
-          GCC64_URL="https://googlesource.com"
-          GCC32_URL="https://googlesource.com"
-          CLANG_URL="https://googlesource.com"
+          AOSP="https://googlesource.com"
+          GCC_BASE="platform/prebuilts/gcc/linux-x86"
+          CLANG_TAR="platform/prebuilts/clang/host/linux-x86/+archive/3857008389202edac32d57008bb8c99d2c957f9d/clang-r383902.tar.gz"
 
-          git clone --depth=1 -b android10-release "$GCC64_URL" "$RUNNER_TEMP/aarch64-linux-android-4.9"
-          git clone --depth=1 -b android10-release "$GCC32_URL" "$RUNNER_TEMP/arm-linux-androideabi-4.9"
+          git clone --depth=1 -b android10-release \
+          "${AOSP}/${GCC_BASE}/aarch64/aarch64-linux-android-4.9" \
+          "$RUNNER_TEMP/aarch64-linux-android-4.9"
 
-          curl -fsSL "$CLANG_URL" -o "$RUNNER_TEMP/clang-r383902.tar.gz"
+          git clone --depth=1 -b android10-release \
+          "${AOSP}/${GCC_BASE}/arm/arm-linux-androideabi-4.9" \
+          "$RUNNER_TEMP/arm-linux-androideabi-4.9"
+
+          curl -fsSL "${AOSP}/${CLANG_TAR}" -o "$RUNNER_TEMP/clang-r383902.tar.gz"
           mkdir -p "$RUNNER_TEMP/clang"
           tar -xzf "$RUNNER_TEMP/clang-r383902.tar.gz" -C "$RUNNER_TEMP/clang"
           rm -f "$RUNNER_TEMP/clang-r383902.tar.gz"
+
 
 
           echo "$RUNNER_TEMP/clang/bin" >> "$GITHUB_PATH"
