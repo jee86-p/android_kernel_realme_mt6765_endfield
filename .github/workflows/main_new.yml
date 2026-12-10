@@ -128,7 +128,7 @@ jobs:
           cat << 'EOF' > "$AK/anykernel.sh"
           properties() {
           kernel.string=Endfield Kernel by Frostleaft for realme C12
-          do.devicecheck=1
+          do.devicecheck=0
           do.modules=1
           do.systemless=1
           do.cleanup=1
