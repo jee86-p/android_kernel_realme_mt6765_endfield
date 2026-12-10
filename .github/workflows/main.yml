@@ -174,5 +174,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Endfield-AK3-${{ github.run_id }}
-          path: ${{ runner.temp }}/*.zip
+          path: ${{ runner.temp }}/${{ env.ZIP }}
           if-no-files-found: error
+
